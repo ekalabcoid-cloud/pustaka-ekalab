@@ -15,7 +15,7 @@ var App = {
       this.el.innerHTML = '<a class="loncat" href="#isi">Langsung ke isi</a><div class="rangka"><aside><a class="merek" href="#/beranda"><img class="mk-n" src="img/logo-nama.png" alt="Eka Akurasi Envitama" width="180" height="61"><img class="mk-s" src="img/logo.png" alt="Pustaka Ekalab" width="36" height="36"></a><p class="nm-app">Pustaka</p><nav aria-label="Menu utama">' + ada.filter(function (x) { return x[0] !== 'akun'; }).map(tl).join('') + '</nav><div class="kaki"><a class="saya" href="#/akun" data-menu="akun"><i class="inisial">' + h((m.nama || '?').slice(0, 1).toUpperCase()) + '</i><span><b>' + h(m.nama) + '</b><small>' + h(namaPeran(m.peran)) + '</small></span></a>' + tombolTema() + '</div></aside><header class="atas-hp"><img src="img/logo.png" alt="" width="28" height="28"><b>Pustaka Ekalab</b>' + tombolTema() + '</header><main id="isi" tabindex="-1"></main><nav class="bawah" aria-label="Menu utama">' + hp.map(tl).join('') + '</nav></div>';
       this.isi = this.el.querySelector('#isi'); this.siapkan();
     }
-    this.el.querySelectorAll('[data-tunggu]').forEach(function (e) { var n = e.dataset.tunggu === 'baca' ? Baca.tugas().length : b[e.dataset.tunggu]; e.hidden = !n; e.textContent = n || ''; });
+    this.el.querySelectorAll('[data-tunggu]').forEach(function (e) { var n = e.dataset.tunggu === 'baca' ? Baca.tugas().length : e.dataset.tunggu === 'usulan' ? (b.usulan || 0) + (b.laporan || 0) : b[e.dataset.tunggu]; e.hidden = !n; e.textContent = n || ''; });
   },
   tampil: function () {
     if (!API.token) return Sesi.layarMasuk();
@@ -37,7 +37,7 @@ var App = {
   /* Setelah layar pertama tampil, siapkan data menu lain dan pembaca PDF diam-diam. */
   siapkan: function () {
     var nanti = window.requestIdleCallback ? function (f) { requestIdleCallback(f, { timeout: 3000 }); } : function (f) { setTimeout(f, 1500); };
-    setTimeout(function () { nanti(function () { if (API.token && level() > 0) { Data.dulu(['usulan.list', 'baca.list'].concat(level() >= 2 ? ['pengguna.list'] : [])); Berkas.mesin().catch(function () { }); } }); }, 600);
+    setTimeout(function () { nanti(function () { if (API.token && level() > 0) { Data.dulu(['usulan.list', 'laporan.list', 'baca.list'].concat(level() >= 2 ? ['pengguna.list'] : [])); Berkas.mesin().catch(function () { }); } }); }, 600);
   },
   /* Dipanggil saat data di latar ternyata berubah: isi diperbarui tanpa kedip dan posisi gulir tetap. */
   berubah: tundaKumpul(function (a) {
@@ -53,17 +53,17 @@ var App = {
 };
 function tundaKumpul(fn) { var a = null; return function (k) { if (!a) { a = {}; Promise.resolve().then(function () { var x = a; a = null; fn(x); }); } a[k] = 1; }; }
 
-var AWAL = [['auth.boot', {}], ['dok.semua', {}], ['favorit.list', {}], ['baca.list', {}]], ATURAN_SANDI = 'Minimal 8 karakter, ada huruf dan angka';
+var AWAL = [['auth.boot', {}], ['dok.semua', {}], ['favorit.list', {}], ['baca.list', {}], ['laporan.list', {}]], ATURAN_SANDI = 'Minimal 8 karakter, ada huruf dan angka';
 var Sesi = {
   muat: function () {
     App.shell = ''; App.el.innerHTML = '<div class="awal"><img src="img/logo.png" alt="" width="56" height="56"><p>Memuat pustaka…</p></div>';
-    Data.dulu(['dok.semua', 'favorit.list', 'baca.list']);
+    Data.dulu(['dok.semua', 'favorit.list', 'baca.list', 'laporan.list']);
     Data.ambil('auth.boot').then(function () { App.tampil(); }, function (e) { if (e.code !== 'PERLU_MASUK') App.el.innerHTML = '<div class="awal">' + kosong('awas', 'Tidak dapat terhubung', e.message, '<button class="btn utama" data-ulang>Coba lagi</button>') + '</div>'; });
   },
   buang: function () { API.setToken(''); Data.bersih(); Berkas.bersih(); App.shell = ''; App.urut++; if (App.kini.h && App.kini.h.tutup) App.kini.h.tutup(); App.kini = {}; ['pustaka', 'pengguna', 'log', 'usulan', 'baca'].forEach(function (k) { Halaman[k].ingat = { q: '', urut: 'baru', tab: '', lingkup: '' }; }); document.querySelectorAll('dialog').forEach(function (d) { d.remove(); }); },
   berakhir: function (pesan) { this.buang(); this.layarMasuk(pesan); },
   keluar: function () { API.panggil('auth.keluar', {}, { diam: true }).catch(function () { }); this.buang(); this.pesan = ''; history.replaceState(null, '', '#/beranda'); this.layarMasuk(); },
-  diterima: function (res) { API.setToken(res.data.token); (res.sesudah || []).forEach(function (r, i) { if (r.ok) Data.taruh(['auth.boot', 'dok.semua', 'favorit.list', 'baca.list'][i], r.data); }); App.tampil(); },
+  diterima: function (res) { API.setToken(res.data.token); (res.sesudah || []).forEach(function (r, i) { if (r.ok) Data.taruh(AWAL[i][0], r.data); }); App.tampil(); },
   sampul: function (isi) { App.shell = ''; App.el.innerHTML = '<div class="masuk"><div class="sampul" aria-hidden="true"><svg viewBox="0 0 945 945"><path d="m367 115 120 120-360 360L7 475zM644 183l120 120-464 464-120-120zM817 356l120 120-361 359-119-119z"/><path class="hj" d="m472 11 120 120-60 59-120-119zM412 761l119 119-59 60-120-120z"/></svg></div><main class="mk-isi"><img src="img/logo-nama.png" alt="Eka Akurasi Envitama" width="236" height="80">' + isi + '</main>' + tombolTema() + '</div>'; return App.el.querySelector('.mk-isi'); },
   layarMasuk: function (pesan, email) {
     var w = this.sampul('<h1>Pustaka Ekalab</h1><p>Regulasi, dokumen eksternal, dan legalitas perusahaan dalam satu tempat.</p>' + (window.DEMO ? '<p class="galat" role="alert" hidden></p>' :

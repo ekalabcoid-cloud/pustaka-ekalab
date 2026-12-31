@@ -1,5 +1,5 @@
 /* api.js — klien REST dan lapisan data: tampilkan dari cache dulu, segarkan di latar. */
-var BACA = { 'auth.config': 1, 'auth.boot': 1, 'dok.semua': 1, 'berkas.ambil': 1, 'pengguna.list': 1, 'log.list': 1, 'atur.ambil': 1, 'usulan.list': 1, 'favorit.list': 1, 'baca.list': 1, batch: 1 };
+var BACA = { 'auth.config': 1, 'auth.boot': 1, 'dok.semua': 1, 'berkas.ambil': 1, 'pengguna.list': 1, 'log.list': 1, 'atur.ambil': 1, 'usulan.list': 1, 'laporan.list': 1, 'favorit.list': 1, 'baca.list': 1, batch: 1 };
 function ApiError(code, message, info) { this.code = code || 'SERVER'; this.message = message || 'Terjadi kesalahan.'; this.info = info || {}; }
 ApiError.prototype = Object.create(Error.prototype);
 function jeda(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
