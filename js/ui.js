@@ -63,6 +63,8 @@ function kolom(l, nama, nilai, o) {
       : '<input type="' + (o.tipe || 'text') + '" value="' + h(nilai) + '"' + at + (o.saran ? ' list="' + id + '_s" autocomplete="off"' : '') + '>' + (o.saran ? '<datalist id="' + id + '_s">' + o.saran.map(function (s) { return '<option value="' + h(s) + '">'; }).join('') + '</datalist>' : '');
   return '<div class="kol ' + (o.kelas || '') + '"><label for="' + id + '">' + h(l) + (o.wajib ? ' <i title="wajib diisi">*</i>' : '') + '</label>' + isi + (o.bantu ? '<small>' + h(o.bantu) + '</small>' : '') + '</div>';
 }
+/* Nilai 'SPV' di data tetap, yang tampil 'Supervisor'. */
+function namaPeran(p) { return p === 'SPV' ? 'Supervisor' : p; }
 function centang(l, nama, aktif) { return '<label class="cek"><input type="checkbox" name="' + nama + '"' + (aktif ? ' checked' : '') + '><span>' + h(l) + '</span></label>'; }
 function kosong(ikon, judul, teks, aksi) { return '<div class="kosong">' + ik(ikon) + '<h2>' + h(judul) + '</h2><p>' + h(teks) + '</p>' + (aksi || '') + '</div>'; }
 function b64(byte) { var s = '', n = 32768; for (var i = 0; i < byte.length; i += n) s += String.fromCharCode.apply(null, byte.subarray(i, i + n)); return btoa(s); }
